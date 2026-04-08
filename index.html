@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Termómetro — Aliados y Boicoteadores | La Perinola</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f4;
+    --bg3: #efefed;
+    --text: #1a1a1a;
+    --text2: #555550;
+    --text3: #999990;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --green: #1D9E75;
+    --green-light: #EAF3DE;
+    --green-dark: #3B6D11;
+    --red: #D85A30;
+    --red-light: #FAECE7;
+    --red-dark: #993C1D;
+    --blue: #378ADD;
+    --blue-light: #E6F1FB;
+    --navy: #7B1F1F;
+    --navy-dark: #5C1515;
+    --navy-light: #F5EAEA;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #252523;
+      --bg3: #2e2e2b;
+      --text: #f0efe8;
+      --text2: #aaa9a0;
+      --text3: #666660;
+      --border: rgba(255,255,255,0.10);
+      --border2: rgba(255,255,255,0.20);
+    }
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg3);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+  header {
+    background: #7B1F1F;
+    color: #fff;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  header h1 { font-size: 17px; font-weight: 500; letter-spacing: 0.01em; }
+  header span { font-size: 12px; opacity: 0.6; }
+  .container { max-width: 620px; margin: 0 auto; padding: 20px 16px 60px; }
+  .tab-row { display: flex; background: var(--bg); border-radius: var(--radius); border: 0.5px solid var(--border); margin-bottom: 16px; overflow: hidden; }
+  .tab { flex: 1; padding: 11px; font-size: 14px; color: var(--text2); cursor: pointer; text-align: center; border: none; background: none; transition: all 0.15s; }
+  .tab.active { background: #7B1F1F; color: #fff; font-weight: 500; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 12px; }
+  .section-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 8px; }
+  .personaje-input {
+    width: 100%; font-size: 20px; font-weight: 500; border: none;
+    border-bottom: 1.5px solid var(--border2); background: transparent;
+    color: var(--text); padding: 4px 0; outline: none;
+  }
+  .personaje-input::placeholder { color: var(--text3); font-weight: 400; }
+  .personaje-input:focus { border-bottom-color: #7B1F1F; }
+  .tipo-row { display: flex; gap: 8px; margin-top: 12px; }
+  .tipo-btn {
+    flex: 1; padding: 9px 0; border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border2); background: var(--bg2);
+    color: var(--text2); font-size: 14px; cursor: pointer; transition: all 0.15s;
+    font-family: inherit;
+  }
+  .tipo-btn.active-aliado { background: var(--green-light); border-color: var(--green); color: var(--green-dark); font-weight: 500; }
+  .tipo-btn.active-boic { background: var(--red-light); border-color: var(--red); color: var(--red-dark); font-weight: 500; }
+  .fecha-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .fecha-row label { font-size: 12px; color: var(--text3); }
+  .fecha-row input[type=date] {
+    border: 0.5px solid var(--border2); border-radius: var(--radius-sm);
+    background: var(--bg2); color: var(--text); font-size: 13px;
+    padding: 6px 10px; outline: none; font-family: inherit;
+  }
+  .q-label { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 12px; }
+  .thermo-container { display: flex; align-items: flex-start; gap: 20px; }
+  .scale-row { display: flex; align-items: center; gap: 12px; }
+  .scale-slider { flex: 1; height: 4px; accent-color: var(--green); }
+  .scale-slider.boic { accent-color: var(--red); }
+  .scale-val { font-size: 24px; font-weight: 500; color: var(--text); min-width: 36px; text-align: center; }
+  .scale-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text3); margin-top: 4px; }
+  textarea {
+    width: 100%; border: 0.5px solid var(--border2); border-radius: var(--radius-sm);
+    background: var(--bg2); color: var(--text); font-size: 14px;
+    padding: 10px 12px; resize: vertical; outline: none;
+    font-family: inherit; line-height: 1.6; min-height: 70px;
+  }
+  textarea:focus { border-color: #7B1F1F; }
+  textarea::placeholder { color: var(--text3); }
+  .checkbox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chk-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text2); cursor: pointer; padding: 4px 0; }
+  .chk-item input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--green); flex-shrink: 0; }
+  .chk-item.boic-chk input[type=checkbox] { accent-color: var(--red); }
+  .duration-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+  .dur-btn {
+    padding: 8px 4px; border-radius: var(--radius-sm); border: 0.5px solid var(--border2);
+    background: var(--bg2); color: var(--text2); font-size: 12px; cursor: pointer;
+    text-align: center; transition: all 0.15s; font-family: inherit;
+  }
+  .dur-btn.active { background: #F5EAEA; border-color: #7B1F1F; color: #5C1515; font-weight: 500; }
+  .divider { border: none; border-top: 0.5px solid var(--border); margin: 14px 0; }
+  .sub-label { font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+  .save-btn {
+    width: 100%; padding: 13px; border-radius: var(--radius-sm); border: none;
+    background: #7B1F1F; color: #fff; font-size: 15px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; font-family: inherit; margin-top: 4px;
+  }
+  .save-btn:hover { opacity: 0.88; }
+  .save-msg {
+    display: none; text-align: center; font-size: 13px; color: var(--green-dark);
+    margin-top: 10px; padding: 10px; background: var(--green-light);
+    border-radius: var(--radius-sm);
+  }
+  .history-item {
+    border: 0.5px solid var(--border); border-radius: var(--radius-sm);
+    padding: 12px 16px; margin-bottom: 10px; background: var(--bg);
+    cursor: pointer; transition: border-color 0.15s;
+  }
+  .history-item:hover { border-color: var(--border2); }
+  .hi-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .hi-name { font-size: 15px; font-weight: 500; color: var(--text); }
+  .hi-pill { font-size: 11px; padding: 3px 10px; border-radius: 20px; flex-shrink: 0; }
+  .pill-a { background: var(--green-light); color: var(--green-dark); }
+  .pill-b { background: var(--red-light); color: var(--red-dark); }
+  .hi-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .hi-mini { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hi-mini-item { font-size: 11px; color: var(--text3); }
+  .hi-date { font-size: 11px; color: var(--text3); }
+  .del-btn {
+    font-size: 11px; color: var(--text3); background: none; border: none;
+    cursor: pointer; padding: 3px 8px; border-radius: 4px; font-family: inherit;
+  }
+  .del-btn:hover { color: var(--red-dark); background: var(--red-light); }
+  .hi-quote { font-size: 12px; color: var(--text3); margin-top: 8px; font-style: italic; }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text3); font-size: 14px; }
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 100; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg); border-radius: var(--radius); max-width: 500px;
+    width: 100%; max-height: 80vh; overflow-y: auto; padding: 24px;
+  }
+  .modal h2 { font-size: 17px; font-weight: 500; margin-bottom: 16px; color: var(--text); }
+  .modal-field { margin-bottom: 12px; }
+  .modal-key { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-bottom: 3px; }
+  .modal-val { font-size: 14px; color: var(--text); line-height: 1.6; }
+  .modal-close {
+    width: 100%; padding: 10px; border-radius: var(--radius-sm); border: 0.5px solid var(--border2);
+    background: var(--bg2); color: var(--text); font-size: 14px; cursor: pointer;
+    font-family: inherit; margin-top: 8px;
+  }
+  .badge-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge {
+    font-size: 11px; padding: 3px 8px; border-radius: 20px;
+    background: var(--bg2); color: var(--text2); border: 0.5px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:14px;">
+    <!-- Logo La Perinola SVG recreado -->
+    <svg width="52" height="52" viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="26" cy="26" r="26" fill="#7B1F1F"/>
+      <!-- ojo -->
+      <ellipse cx="26" cy="16" rx="7" ry="4.5" fill="none" stroke="white" stroke-width="1.2"/>
+      <circle cx="26" cy="16" r="2.2" fill="white"/>
+      <circle cx="26" cy="16" r="0.9" fill="#7B1F1F"/>
+      <!-- rayos ojo -->
+      <g stroke="white" stroke-width="0.8">
+        <line x1="26" y1="9.5" x2="26" y2="8"/>
+        <line x1="30" y1="10.5" x2="31.2" y2="9.3"/>
+        <line x1="32.5" y1="14" x2="34" y2="13.5"/>
+        <line x1="22" y1="10.5" x2="20.8" y2="9.3"/>
+        <line x1="19.5" y1="14" x2="18" y2="13.5"/>
+        <line x1="26" y1="22.5" x2="26" y2="24"/>
+        <line x1="30" y1="21.5" x2="31.2" y2="22.7"/>
+        <line x1="22" y1="21.5" x2="20.8" y2="22.7"/>
+      </g>
+      <!-- perinola (trompo) -->
+      <ellipse cx="17" cy="39" rx="5" ry="3" fill="none" stroke="white" stroke-width="1.1"/>
+      <line x1="17" y1="36" x2="17" y2="44" stroke="white" stroke-width="1.1"/>
+      <!-- líneas trompo -->
+      <ellipse cx="17" cy="39" rx="5" ry="1.2" fill="none" stroke="white" stroke-width="0.6" opacity="0.6"/>
+      <ellipse cx="17" cy="39" rx="3.5" ry="2.2" fill="none" stroke="white" stroke-width="0.6" opacity="0.4"/>
+      <!-- texto LA -->
+      <text x="24" y="37.5" font-family="serif" font-size="7" fill="white" font-weight="bold">LA</text>
+      <text x="23" y="44.5" font-family="serif" font-size="6" fill="white" font-weight="bold">PERINOLA</text>
+    </svg>
+    <div>
+      <div style="font-size:16px;font-weight:500;line-height:1.2;">Aliados y Boicoteadores</div>
+      <div style="font-size:11px;opacity:0.65;margin-top:2px;">Una manera profunda y liviana de mirarse</div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tab-row">
+    <button class="tab active" onclick="switchTab('registro')">Nuevo registro</button>
+    <button class="tab" onclick="switchTab('historial')">Historial</button>
+  </div>
+
+  <!-- PANEL REGISTRO -->
+  <div id="panel-registro" class="panel active">
+
+    <div class="card">
+      <div class="section-label">Personaje</div>
+      <input class="personaje-input" id="personaje" placeholder="Nombre del personaje..." autocomplete="off"/>
+      <div class="tipo-row">
+        <button class="tipo-btn" id="btn-aliado" onclick="setTipo('aliado')">Aliado</button>
+        <button class="tipo-btn" id="btn-boic" onclick="setTipo('boicoteador')">Boicoteador</button>
+      </div>
+      <div class="fecha-row">
+        <label>Fecha:</label>
+        <input type="date" id="fecha"/>
+      </div>
+    </div>
+
+    <!-- Aparición -->
+    <div class="card">
+      <div class="q-label">¿Qué tanto apareció ese personaje?</div>
+      <div class="thermo-container">
+        <div style="flex-shrink:0;">
+          <svg id="thermo-svg" width="48" height="210" viewBox="0 0 48 210" style="overflow:visible;">
+            <defs>
+              <clipPath id="thermo-clip">
+                <rect x="16" y="10" width="16" height="160" rx="8"/>
+              </clipPath>
+            </defs>
+            <rect x="16" y="10" width="16" height="160" rx="8" fill="var(--bg2)" stroke="var(--border2)" stroke-width="0.8"/>
+            <rect id="thermo-fill" x="16" y="90" width="16" height="80" clip-path="url(#thermo-clip)" fill="#1D9E75"/>
+            <circle cx="24" cy="186" r="16" fill="var(--bg2)" stroke="var(--border2)" stroke-width="0.8"/>
+            <circle id="thermo-bulb" cx="24" cy="186" r="12" fill="#1D9E75"/>
+            <line x1="32" y1="30" x2="39" y2="30" stroke="var(--border2)" stroke-width="0.8"/>
+            <line x1="32" y1="62" x2="39" y2="62" stroke="var(--border2)" stroke-width="0.8"/>
+            <line x1="32" y1="90" x2="43" y2="90" stroke="var(--border2)" stroke-width="1.2"/>
+            <line x1="32" y1="122" x2="39" y2="122" stroke="var(--border2)" stroke-width="0.8"/>
+            <line x1="32" y1="150" x2="39" y2="150" stroke="var(--border2)" stroke-width="0.8"/>
+          </svg>
+        </div>
+        <div style="flex:1;padding-top:4px;">
+          <div class="scale-row">
+            <input type="range" class="scale-slider" id="slider-aparicion" min="1" max="10" value="5" step="1" oninput="updateSlider('aparicion',this.value)"/>
+            <span class="scale-val" id="val-aparicion">5</span>
+          </div>
+          <div class="scale-labels"><span>Casi nada</span><span>Todo el tiempo</span></div>
+          <div style="margin-top:14px;">
+            <div class="sub-label">¿En qué momentos apareció?</div>
+            <textarea id="momentos" placeholder="Describe las situaciones o contextos..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Duración -->
+    <div class="card">
+      <div class="q-label">¿Cuánto tiempo duró ese personaje?</div>
+      <div class="duration-grid">
+        <button class="dur-btn" onclick="setDuracion(this,'Minutos')">Minutos</button>
+        <button class="dur-btn" onclick="setDuracion(this,'Horas')">Horas</button>
+        <button class="dur-btn" onclick="setDuracion(this,'Todo el día')">Todo el día</button>
+        <button class="dur-btn" onclick="setDuracion(this,'Varios días')">Varios días</button>
+      </div>
+      <div class="scale-row">
+        <input type="range" class="scale-slider" id="slider-duracion" min="1" max="10" value="5" step="1" oninput="updateSlider('duracion',this.value)"/>
+        <span class="scale-val" id="val-duracion">5</span>
+      </div>
+      <div class="scale-labels"><span>Muy breve</span><span>Muy prolongado</span></div>
+    </div>
+
+    <!-- Control -->
+    <div class="card">
+      <div class="q-label">¿Qué hace cuando toma el control?</div>
+      <textarea id="control" placeholder="¿Qué pensamientos, palabras o conductas activa en ti?"></textarea>
+    </div>
+
+    <!-- Cuerpo -->
+    <div class="card">
+      <div class="q-label">¿Qué señales aparecieron en tu cuerpo?</div>
+      <div class="checkbox-grid" id="cuerpo-checks">
+        <label class="chk-item"><input type="checkbox" value="Tensión muscular"/> Tensión muscular</label>
+        <label class="chk-item"><input type="checkbox" value="Corazón acelerado"/> Corazón acelerado</label>
+        <label class="chk-item"><input type="checkbox" value="Nudo en la garganta"/> Nudo en la garganta</label>
+        <label class="chk-item"><input type="checkbox" value="Calor o frío"/> Calor o frío</label>
+        <label class="chk-item"><input type="checkbox" value="Energía elevada"/> Energía elevada</label>
+        <label class="chk-item"><input type="checkbox" value="Ligereza / calma"/> Ligereza / calma</label>
+        <label class="chk-item"><input type="checkbox" value="Respiración cortada"/> Respiración cortada</label>
+        <label class="chk-item"><input type="checkbox" value="Pesadez / bloqueo"/> Pesadez / bloqueo</label>
+      </div>
+      <textarea id="cuerpo-otro" placeholder="Otras señales corporales..." style="margin-top:12px;" rows="2"></textarea>
+    </div>
+
+    <!-- Emociones -->
+    <div class="card">
+      <div class="q-label">¿Qué emociones aparecieron con ese personaje?</div>
+      <div class="checkbox-grid" id="emociones-checks">
+        <label class="chk-item"><input type="checkbox" value="Miedo"/> Miedo</label>
+        <label class="chk-item"><input type="checkbox" value="Entusiasmo"/> Entusiasmo</label>
+        <label class="chk-item"><input type="checkbox" value="Rabia"/> Rabia</label>
+        <label class="chk-item"><input type="checkbox" value="Confianza"/> Confianza</label>
+        <label class="chk-item"><input type="checkbox" value="Tristeza"/> Tristeza</label>
+        <label class="chk-item"><input type="checkbox" value="Alegría"/> Alegría</label>
+        <label class="chk-item"><input type="checkbox" value="Ansiedad"/> Ansiedad</label>
+        <label class="chk-item"><input type="checkbox" value="Paz / tranquilidad"/> Paz / tranquilidad</label>
+        <label class="chk-item"><input type="checkbox" value="Vergüenza"/> Vergüenza</label>
+        <label class="chk-item"><input type="checkbox" value="Gratitud"/> Gratitud</label>
+      </div>
+      <div style="margin-top:14px;">
+        <div class="sub-label">Intensidad emocional</div>
+        <div class="scale-row">
+          <input type="range" class="scale-slider" id="slider-intensidad" min="1" max="10" value="5" step="1" oninput="updateSlider('intensidad',this.value)"/>
+          <span class="scale-val" id="val-intensidad">5</span>
+        </div>
+        <div class="scale-labels"><span>Baja</span><span>Muy alta</span></div>
+      </div>
+      <textarea id="emociones-otro" placeholder="Otras emociones o comentarios..." style="margin-top:12px;" rows="2"></textarea>
+    </div>
+
+    <!-- Acciones -->
+    <div class="card">
+      <div class="q-label">¿Qué hiciste o dejaste de hacer?</div>
+      <div class="sub-label">Lo que hice:</div>
+      <textarea id="hice" placeholder="Acciones que tomaste..." rows="2"></textarea>
+      <div class="divider"></div>
+      <div class="sub-label">Lo que dejé de hacer:</div>
+      <textarea id="deje" placeholder="Lo que evitaste o pospusiste..." rows="2"></textarea>
+      <div class="divider"></div>
+      <div class="sub-label">Reflexión final:</div>
+      <textarea id="reflexion" placeholder="¿Qué aprendes de la aparición de este personaje?" rows="3"></textarea>
+    </div>
+
+    <button class="save-btn" onclick="guardar()">Guardar registro</button>
+    <div class="save-msg" id="save-msg">Registro guardado correctamente.</div>
+
+  </div>
+
+  <!-- PANEL HISTORIAL -->
+  <div id="panel-historial" class="panel">
+    <div id="historial-list"></div>
+  </div>
+</div>
+
+<!-- MODAL DETALLE -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modal-content">
+    <h2 id="modal-title"></h2>
+    <div id="modal-body"></div>
+    <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">Cerrar</button>
+  </div>
+</div>
+
+<script>
+let tipo = null;
+let duracion = null;
+let registros = JSON.parse(localStorage.getItem('latrama-termo') || '[]');
+
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('fecha').value = today;
+updateThermo(5);
+
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('panel-' + t).classList.add('active');
+  if (t === 'historial') renderHistorial();
+}
+
+function setTipo(t) {
+  tipo = t;
+  const isAliado = t === 'aliado';
+  const color = isAliado ? '#1D9E75' : '#D85A30';
+  document.getElementById('btn-aliado').className = 'tipo-btn' + (isAliado ? ' active-aliado' : '');
+  document.getElementById('btn-boic').className = 'tipo-btn' + (!isAliado ? ' active-boic' : '');
+  document.getElementById('thermo-fill').setAttribute('fill', color);
+  document.getElementById('thermo-bulb').setAttribute('fill', color);
+  document.querySelectorAll('.scale-slider').forEach(s => s.className = isAliado ? 'scale-slider' : 'scale-slider boic');
+  document.querySelectorAll('.chk-item').forEach(c => {
+    c.className = isAliado ? 'chk-item' : 'chk-item boic-chk';
+    c.querySelector('input').style.accentColor = color;
+  });
+}
+
+function updateSlider(id, val) {
+  document.getElementById('val-' + id).textContent = val;
+  if (id === 'aparicion') updateThermo(parseInt(val));
+}
+
+function updateThermo(val) {
+  const pct = (val - 1) / 9;
+  const maxH = 140, topY = 10;
+  const fillH = Math.round(maxH * pct);
+  const fillY = topY + maxH - fillH;
+  const el = document.getElementById('thermo-fill');
+  el.setAttribute('y', fillY);
+  el.setAttribute('height', Math.max(fillH + 20, 0));
+}
+
+function setDuracion(el, val) {
+  duracion = val;
+  document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function getChecked(id) {
+  return Array.from(document.querySelectorAll('#' + id + ' input:checked')).map(c => c.value);
+}
+
+function limpiarForm() {
+  document.getElementById('personaje').value = '';
+  tipo = null; duracion = null;
+  document.getElementById('btn-aliado').className = 'tipo-btn';
+  document.getElementById('btn-boic').className = 'tipo-btn';
+  ['momentos','control','cuerpo-otro','emociones-otro','hice','deje','reflexion'].forEach(id => document.getElementById(id).value = '');
+  document.querySelectorAll('input[type=checkbox]').forEach(c => c.checked = false);
+  document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('active'));
+  ['aparicion','duracion','intensidad'].forEach(id => {
+    document.getElementById('slider-' + id).value = 5;
+    document.getElementById('val-' + id).textContent = '5';
+  });
+  updateThermo(5);
+  const color = '#1D9E75';
+  document.getElementById('thermo-fill').setAttribute('fill', color);
+  document.getElementById('thermo-bulb').setAttribute('fill', color);
+}
+
+function guardar() {
+  const nombre = document.getElementById('personaje').value.trim();
+  if (!nombre) { alert('Por favor ingresa el nombre del personaje.'); return; }
+  const reg = {
+    id: Date.now(),
+    fecha: document.getElementById('fecha').value,
+    personaje: nombre,
+    tipo: tipo || 'sin clasificar',
+    aparicion: document.getElementById('val-aparicion').textContent,
+    momentos: document.getElementById('momentos').value,
+    duracionTipo: duracion || '',
+    duracionIntensidad: document.getElementById('val-duracion').textContent,
+    control: document.getElementById('control').value,
+    senalesCuerpo: getChecked('cuerpo-checks'),
+    senalesOtro: document.getElementById('cuerpo-otro').value,
+    emociones: getChecked('emociones-checks'),
+    emocionesIntensidad: document.getElementById('val-intensidad').textContent,
+    emocionesOtro: document.getElementById('emociones-otro').value,
+    hice: document.getElementById('hice').value,
+    deje: document.getElementById('deje').value,
+    reflexion: document.getElementById('reflexion').value,
+  };
+  registros.unshift(reg);
+  localStorage.setItem('latrama-termo', JSON.stringify(registros));
+  const msg = document.getElementById('save-msg');
+  msg.style.display = 'block';
+  setTimeout(() => { msg.style.display = 'none'; limpiarForm(); }, 2000);
+}
+
+function renderHistorial() {
+  const container = document.getElementById('historial-list');
+  if (!registros.length) {
+    container.innerHTML = '<div class="empty-state">Aún no hay registros guardados.<br>Completa tu primer seguimiento.</div>';
+    return;
+  }
+  container.innerHTML = registros.map((r, i) => `
+    <div class="history-item" onclick="openModal(${i})">
+      <div class="hi-top">
+        <span class="hi-name">${escH(r.personaje)}</span>
+        <span class="hi-pill ${r.tipo === 'aliado' ? 'pill-a' : 'pill-b'}">${r.tipo}</span>
+      </div>
+      <div class="hi-meta">
+        <div class="hi-mini">
+          <span class="hi-mini-item">Aparición: ${r.aparicion}/10</span>
+          <span class="hi-mini-item">Emociones: ${r.emocionesIntensidad}/10</span>
+          ${r.duracionTipo ? `<span class="hi-mini-item">${r.duracionTipo}</span>` : ''}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="hi-date">${r.fecha}</span>
+          <button class="del-btn" onclick="event.stopPropagation();eliminar(${i})">Eliminar</button>
+        </div>
+      </div>
+      ${r.reflexion ? `<div class="hi-quote">"${escH(r.reflexion.substring(0,90))}${r.reflexion.length > 90 ? '...' : ''}"</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function openModal(i) {
+  const r = registros[i];
+  document.getElementById('modal-title').textContent = r.personaje + ' — ' + r.fecha;
+  const fields = [
+    { k: 'Tipo', v: r.tipo },
+    { k: 'Aparición', v: r.aparicion + '/10' },
+    { k: 'Momentos', v: r.momentos },
+    { k: 'Duración', v: (r.duracionTipo || '-') + ' · intensidad ' + r.duracionIntensidad + '/10' },
+    { k: 'Toma el control', v: r.control },
+    { k: 'Señales en el cuerpo', v: r.senalesCuerpo, badges: true },
+    { k: 'Otras señales', v: r.senalesOtro },
+    { k: 'Emociones', v: r.emociones, badges: true },
+    { k: 'Intensidad emocional', v: r.emocionesIntensidad + '/10' },
+    { k: 'Otras emociones', v: r.emocionesOtro },
+    { k: 'Lo que hice', v: r.hice },
+    { k: 'Lo que dejé de hacer', v: r.deje },
+    { k: 'Reflexión', v: r.reflexion },
+  ];
+  document.getElementById('modal-body').innerHTML = fields.filter(f => f.v && (Array.isArray(f.v) ? f.v.length : f.v.trim())).map(f => `
+    <div class="modal-field">
+      <div class="modal-key">${f.k}</div>
+      ${f.badges ? `<div class="badge-row">${f.v.map(b => `<span class="badge">${escH(b)}</span>`).join('')}</div>` : `<div class="modal-val">${escH(f.v)}</div>`}
+    </div>
+  `).join('<div class="divider"></div>');
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) document.getElementById('modal').classList.remove('open');
+}
+
+function eliminar(i) {
+  if (!confirm('¿Eliminar este registro?')) return;
+  registros.splice(i, 1);
+  localStorage.setItem('latrama-termo', JSON.stringify(registros));
+  renderHistorial();
+}
+
+function escH(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+<div style="text-align:center;padding:24px 16px 40px;color:var(--text3);font-size:12px;">
+  <svg width="28" height="28" viewBox="0 0 52 52" style="display:inline-block;vertical-align:middle;margin-right:6px;opacity:0.5;">
+    <circle cx="26" cy="26" r="26" fill="#7B1F1F"/>
+    <ellipse cx="26" cy="16" rx="7" ry="4.5" fill="none" stroke="white" stroke-width="1.2"/>
+    <circle cx="26" cy="16" r="2.2" fill="white"/>
+    <circle cx="26" cy="16" r="0.9" fill="#7B1F1F"/>
+  </svg>
+  La Perinola · Aliados y Boicoteadores
+</div>
+</body>
+</html>
